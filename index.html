@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>for teya</title>
+<style> 
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #000000;
+    color: #fff;
+    font-family: Georgia, serif;
+    text-align: center;
+}
+
+#sunrise {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(#ffffff, #d9668a, #8d6fac);
+    opacity: 0;
+    transition: opacity 4s;
+}
+  
+body.end #sunrise { opacity: 1; }
+
+  .left  { left: 0;  transform: translateX(-100%); }
+  .right { right: 0; transform: translateX(100%); }
+  body.close .curtain { transform: translateX(0); }
+
+#stage {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-size: 1.8rem;
+    font-style: italic;
+    text-shadow: 0 2px 10px #000;
+}
+  .you, .her, .msg { animation: fade 1s; }
+  .her { color: #ff94b8; }
+  @keyframes fade {
+    from { opacity: 0; filter: blur(8px); transform: translateY(12px); }
+}
+
+button {
+    font: inherit;
+    color: #fff;
+    background: none;
+    border: 1px solid #fff;
+    border-radius: 40px;
+    padding: 12px 28px;
+    cursor: pointer;
+}
+
+</style>
+
+</head>
+<body>
+  <div id="sunrise"></div>
+  <div id="stage"><button id="startBtn">tap to open</button></div>
+
+<script>
+  const START = 132;  
+  const END = 183;    
+  const MESSAGE = "loveeeeeeee youuuu babyyy hehehehe";
+  
+  const lines = [
+    { time: 132, text: "If I were you, I'd put that away", who: "you" },
+    { time: 143, text: "See, you're just wasted and thinking 'bout the past again", who: "you" },
+    { time: 150, text: "Darling, you'll be okay", who: "you" },
+    { time: 157, text: "And she said", who: "her" },
+    { time: 159, text: "If you were me, you'd do the same", who: "her" },
+    { time: 169, text: "'Cause I can't take anymore", who: "her" },
+    { time: 173, text: "I'll draw the shades and close the door", who: "her", close: true },
+    { time: 177, text: "Everything's not alright, and I would rather", who: "her" }
+  ];
+
+const song = new Audio("hotm.mp3");
+const stage = document.getElementById("stage");
+let current = null;
+let timer;
+
+function show(text, style) {
+    const el = document.createElement("div");
+    el.className = style;
+    el.textContent = text;
+    stage.replaceChildren(el);
+}
+
+function update() {
+    if (song.currentTime >= END || song.ended) return finish();
+    const line = [...lines].reverse().find(l => song.currentTime >= l.time);
+    if (!line || line === current) return;
+    current = line;
+    show(line.text, line.who);
+    if (line.close) document.body.classList.add("close");
+}
+
+function finish() {
+    clearInterval(timer);
+    document.body.classList.remove("close");
+    document.body.classList.add("end");
+    show(MESSAGE, "msg");
+}
+
+document.getElementById("startBtn").onclick = () => {
+    song.currentTime = START;
+    song.play()
+        .then(() => {
+            stage.replaceChildren();
+            timer = setInterval(update, 100);
+        }) .catch(() => alert("Put song.mp3 in the same folder as this file."));
+};
+
+</script>
+
+</body>
+</html>
